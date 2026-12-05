@@ -161,7 +161,7 @@ EOF
 
 check_prerequisites() {
     # Check if database container is running
-    if ! docker ps | grep -q "$DB_CONTAINER"; then
+    if [ "$(docker inspect -f '{{.State.Running}}' "$DB_CONTAINER" 2>/dev/null)" != "true" ]; then
         error "Database container '$DB_CONTAINER' is not running"
         echo "Start the database with: docker-compose -f docker-compose.prod.yml up -d postgres"
         exit 1

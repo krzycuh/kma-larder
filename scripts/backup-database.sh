@@ -55,7 +55,7 @@ check_dependencies() {
 }
 
 check_container() {
-    if ! docker ps | grep -q "$DB_CONTAINER"; then
+    if [ "$(docker inspect -f '{{.State.Running}}' "$DB_CONTAINER" 2>/dev/null)" != "true" ]; then
         error "Database container '$DB_CONTAINER' is not running"
         exit 1
     fi
