@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.springframework.context.ApplicationEventPublisher
+import pl.kmazurek.larder.application.notification.UserRegistered
 import pl.kmazurek.larder.domain.model.user.Email
 import pl.kmazurek.larder.domain.model.user.HashedPassword
 import pl.kmazurek.larder.domain.model.user.UserRole
@@ -19,13 +21,15 @@ import pl.kmazurek.larder.infrastructure.security.PasswordEncoderService
 class RegisterUserTest {
     private lateinit var userRepository: UserRepository
     private lateinit var passwordEncoder: PasswordEncoderService
+    private lateinit var events: ApplicationEventPublisher
     private lateinit var registerUser: RegisterUser
 
     @BeforeEach
     fun setup() {
         userRepository = mockk()
         passwordEncoder = mockk()
-        registerUser = RegisterUser(userRepository, passwordEncoder, registrationEnabled = true)
+        events = mockk(relaxed = true)
+        registerUser = RegisterUser(userRepository, passwordEncoder, events, registrationEnabled = true)
     }
 
     @Test
@@ -41,6 +45,7 @@ class RegisterUserTest {
         assertEquals("Test User", user.name)
         assertEquals(UserRole.USER, user.role)
         verify { userRepository.save(any()) }
+        verify { events.publishEvent(UserRegistered("Test User", email)) }
     }
 
     @Test
@@ -55,7 +60,7 @@ class RegisterUserTest {
 
     @Test
     fun `should refuse registration when disabled`() {
-        val disabled = RegisterUser(userRepository, passwordEncoder, registrationEnabled = false)
+        val disabled = RegisterUser(userRepository, passwordEncoder, events, registrationEnabled = false)
 
         assertThrows<RegistrationDisabledException> {
             disabled.execute("new@example.com", "password123", "New User")

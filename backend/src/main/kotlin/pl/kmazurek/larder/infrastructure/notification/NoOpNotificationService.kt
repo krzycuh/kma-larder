@@ -9,13 +9,6 @@ import pl.kmazurek.larder.application.service.NotificationService
 class NoOpNotificationService : NotificationService {
     private val logger = LoggerFactory.getLogger(NoOpNotificationService::class.java)
 
-    override fun notifyUserRegistered(
-        userName: String,
-        userEmail: String,
-    ) {
-        logger.info("New user registered: {} <{}>", userName, userEmail)
-    }
-
     override fun notify(
         title: String,
         message: String,

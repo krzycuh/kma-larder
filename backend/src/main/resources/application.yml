@@ -38,6 +38,8 @@ app:
       topic: ${APP_NTFY_TOPIC:kma-larder}
       token: ${APP_NTFY_TOKEN:}
       timeout: ${APP_NTFY_TIMEOUT:5s}
+    # Application events that are pushed: all, none, or a comma-separated list (user-registered)
+    events: ${APP_NOTIFICATIONS_EVENTS:all}
     # Weekly digest: what is past its date, what runs out soon, what is below its minimum
     digest:
       enabled: ${APP_DIGEST_ENABLED:true}

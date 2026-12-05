@@ -12,7 +12,6 @@ import pl.kmazurek.larder.application.dto.LoginRequest
 import pl.kmazurek.larder.application.dto.RefreshTokenRequest
 import pl.kmazurek.larder.application.dto.RegisterRequest
 import pl.kmazurek.larder.application.dto.UserDto
-import pl.kmazurek.larder.application.service.NotificationService
 import pl.kmazurek.larder.application.usecase.auth.LoginUser
 import pl.kmazurek.larder.application.usecase.auth.RefreshAccessToken
 import pl.kmazurek.larder.application.usecase.auth.RegisterUser
@@ -28,7 +27,6 @@ class AuthController(
     private val loginUser: LoginUser,
     private val refreshAccessToken: RefreshAccessToken,
     private val auditLogger: AuditLogger,
-    private val notificationService: NotificationService,
 ) {
     @PostMapping("/register")
     fun register(
@@ -37,7 +35,6 @@ class AuthController(
         val user = registerUser.execute(request.email, request.password, request.name)
 
         auditLogger.log("USER_REGISTERED", request.email)
-        notificationService.notifyUserRegistered(user.name, user.email.value)
 
         val loginResult = loginUser.execute(request.email, request.password)
 

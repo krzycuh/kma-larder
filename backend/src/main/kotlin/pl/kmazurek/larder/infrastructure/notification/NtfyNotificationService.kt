@@ -17,13 +17,6 @@ class NtfyNotificationService(
 ) : NotificationService {
     private val logger = LoggerFactory.getLogger(NtfyNotificationService::class.java)
 
-    override fun notifyUserRegistered(
-        userName: String,
-        userEmail: String,
-    ) {
-        notify("KMA Larder: nowe konto", "$userName <$userEmail>", priority = 2, tags = listOf("bust_in_silhouette"))
-    }
-
     override fun notify(
         title: String,
         message: String,

@@ -20,11 +20,6 @@ class ExpiryDigestTest {
     private val sent = mutableListOf<Triple<String, String, Int>>()
     private val notifications =
         object : NotificationService {
-            override fun notifyUserRegistered(
-                userName: String,
-                userEmail: String,
-            ) = Unit
-
             override fun notify(
                 title: String,
                 message: String,

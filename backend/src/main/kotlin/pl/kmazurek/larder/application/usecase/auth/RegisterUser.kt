@@ -1,7 +1,9 @@
 package pl.kmazurek.larder.application.usecase.auth
 
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
+import pl.kmazurek.larder.application.notification.UserRegistered
 import pl.kmazurek.larder.domain.model.user.Email
 import pl.kmazurek.larder.domain.model.user.User
 import pl.kmazurek.larder.domain.model.user.UserRole
@@ -10,12 +12,13 @@ import pl.kmazurek.larder.infrastructure.security.PasswordEncoderService
 
 /**
  * Use Case: Register a new user. The account starts without a pantry: the user creates one or is added to
- * a household's pantry by its owner.
+ * a household's pantry by its owner. Publishes [UserRegistered].
  */
 @Service
 class RegisterUser(
     private val userRepository: UserRepository,
     private val passwordEncoder: PasswordEncoderService,
+    private val events: ApplicationEventPublisher,
     @Value("\${app.registration.enabled:true}") private val registrationEnabled: Boolean = true,
 ) {
     fun execute(
@@ -42,7 +45,9 @@ class RegisterUser(
                 role = UserRole.USER,
             )
 
-        return userRepository.save(user)
+        val saved = userRepository.save(user)
+        events.publishEvent(UserRegistered(saved.name, saved.email.value))
+        return saved
     }
 }
 
