@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.client.JdkClientHttpRequestFactory
+import org.springframework.scheduling.annotation.EnableAsync
 import org.springframework.scheduling.annotation.EnableScheduling
 import org.springframework.web.client.RestClient
 import pl.kmazurek.larder.application.service.NotificationService
@@ -16,8 +17,10 @@ import java.time.Duration
 
 /**
  * Household notifications over ntfy: app.notifications.ntfy.url + topic (+ token). Without a URL nothing is sent.
+ * @EnableAsync is for AppEventNotifier, which sends off the request thread.
  */
 @Configuration
+@EnableAsync
 @EnableScheduling
 class NotificationConfig(
     @Value("\${app.notifications.ntfy.url:}") private val url: String,

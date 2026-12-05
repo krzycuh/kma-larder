@@ -1,6 +1,6 @@
 # Powiadomienia przez ntfy
 
-Dwa niezależne źródła powiadomień trafiają na Twój serwer ntfy na Pi: **aplikacja** (tygodniowy raport o terminach) i **GitHub Actions** (wynik buildów).
+Dwa niezależne źródła powiadomień trafiają na Twój serwer ntfy na Pi: **aplikacja** (tygodniowy raport o terminach i zdarzenia, np. nowe konto) i **GitHub Actions** (wynik buildów).
 
 ## Aplikacja: tygodniowy raport o terminach
 
@@ -14,6 +14,29 @@ Backend raz w tygodniu (domyślnie niedziela 18:00 czasu polskiego) wysyła na t
 | `APP_DIGEST_ENABLED`, `APP_DIGEST_CRON`, `APP_DIGEST_SOON_DAYS` | włącznik, harmonogram (cron Springa, z sekundami, Europe/Warsaw), horyzont „kończy się” |
 
 Test bez czekania na niedzielę: jako admin `POST /api/admin/notifications/digest` (np. ze Swaggera `/swagger-ui.html` po zalogowaniu) – odpowiedź `{"sent": 1}` i wpis `ntfy: sent …` w logu backendu. Użytkownik ntfy dla aplikacji: jak niżej dla GitHub Actions, tylko z własnym tematem.
+
+## Aplikacja: powiadomienia o zdarzeniach
+
+Backend wysyła na temat `APP_NTFY_TOPIC` powiadomienie, gdy w aplikacji wydarzy się coś wartego uwagi administratora. Wysyłka idzie w tle, po zatwierdzeniu transakcji: wolny albo niedostępny serwer ntfy nie opóźnia ani nie psuje żądania, które wywołało zdarzenie (w logu backendu zostaje ostrzeżenie `ntfy: could not send …`).
+
+| Zdarzenie (klucz) | Kiedy | Treść |
+|---|---|---|
+| `user-registered` | ktoś założył konto | „KMA Larder: nowe konto”, imię i e-mail |
+
+Zdarzenia korzystają z tego samego serwera, tematu i tokena co raport (`APP_NTFY_*` powyżej). `APP_NOTIFICATIONS_EVENTS` wybiera, które wysyłać: `all` (domyślnie), `none` albo lista kluczy po przecinku, np. `user-registered`.
+
+Test konfiguracji: jako admin `POST /api/admin/notifications/test` – odpowiedź `{"sent": true}`; `{"sent": false}` oznacza brak konfiguracji albo błąd wysyłki (szczegóły w logu backendu).
+
+### Nowe zdarzenie
+
+Mechanizm jest ogólny, kolejne zdarzenie to cztery małe kroki w backendzie:
+
+1. `application/notification/AppEvent.kt`: nowa pozycja w `AppEventType` (jej klucz trafia do `APP_NOTIFICATIONS_EVENTS`) i klasa danych implementująca `AppEvent`;
+2. tamże gałąź w `AppEvent.toNotification()` z tytułem, treścią (Markdown), priorytetem 1–5 i tagami emoji – kompilator nie przepuści zdarzenia bez tekstu;
+3. w use case: `events.publishEvent(NoweZdarzenie(...))` (`ApplicationEventPublisher` ze Springa);
+4. wiersz w tabeli powyżej i klucz w komentarzu przy `APP_NOTIFICATIONS_EVENTS` w `.env.production.template`.
+
+Resztę (filtr włączonych zdarzeń, wysyłkę w tle, obsługę błędów) robi `AppEventNotifier`.
 
 ## GitHub Actions: wynik buildów
 
